@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scorber Community</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #fff;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .hamburger {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            width: 50px;
+            height: 50px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 6px;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            transition: all 0.3s;
+        }
+
+        .hamburger:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .hamburger-line {
+            width: 30px;
+            height: 3px;
+            background: white;
+            border-radius: 3px;
+            transition: all 0.3s;
+        }
+
+        .hamburger.active .hamburger-line:nth-child(1) {
+            transform: rotate(90deg) translateX(9px);
+        }
+
+        .hamburger.active .hamburger-line:nth-child(2) {
+            transform: rotate(90deg);
+        }
+
+        .hamburger.active .hamburger-line:nth-child(3) {
+            transform: rotate(90deg) translateX(-9px);
+        }
+
+        nav {
+            position: fixed;
+            top: 0;
+            left: -300px;
+            width: 280px;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(20px);
+            padding: 100px 20px 20px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            transition: left 0.3s;
+            z-index: 999;
+            border-right: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        nav.open {
+            left: 0;
+        }
+
+        .nav-btn {
+            padding: 15px 25px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            color: white;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+            text-align: left;
+            width: 100%;
+        }
+
+        .nav-btn:hover, .nav-btn.active {
+            background: rgba(255, 255, 255, 0.25);
+            transform: translateX(5px);
+            border-color: rgba(255, 255, 255, 0.4);
+        }
+
+        header {
+            text-align: center;
+            padding: 40px 0;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 20px;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+        }
+
+        h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .subtitle {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .content-section {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .card h2 {
+            margin-bottom: 15px;
+            font-size: 2em;
+        }
+
+        .platform-links {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .platform-card {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            transition: transform 0.3s;
+            cursor: pointer;
+        }
+
+        .platform-card:hover {
+            transform: scale(1.05);
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .platform-card h3 {
+            margin-bottom: 10px;
+            font-size: 1.5em;
+        }
+
+        .event-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border-left: 4px solid #ffd700;
+        }
+
+        .event-date {
+            color: #ffd700;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .admin-section {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 30px;
+            border-radius: 15px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 16px;
+        }
+
+        input::placeholder, textarea::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        button {
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 25px;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .admin-login {
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        .event-list {
+            margin-top: 20px;
+        }
+
+        .delete-btn {
+            background: #e74c3c;
+            padding: 8px 15px;
+            font-size: 14px;
+            margin-left: 10px;
+        }
+
+        .edit-btn {
+            background: #3498db;
+            padding: 8px 15px;
+            font-size: 14px;
+        }
+
+        .news-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+
+        .news-date {
+            color: #aaa;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="hamburger" onclick="toggleMenu()">
+        <div class="hamburger-line"></div>
+        <div class="hamburger-line"></div>
+        <div class="hamburger-line"></div>
+    </div>
+
+    <nav id="nav-menu">
+        <button class="nav-btn active" onclick="showSection('home')">🏠 Home</button>
+        <button class="nav-btn" onclick="showSection('discord')">💬 Discord</button>
+        <button class="nav-btn" onclick="showSection('twitch')">📺 Twitch</button>
+        <button class="nav-btn" onclick="showSection('events')">🎉 Events</button>
+        <button class="nav-btn" onclick="showSection('news')">📰 News</button>
+        <button class="nav-btn" onclick="showSection('admin')">⚙️ Admin</button>
+    </nav>
+
+    <div class="container">
+        <header>
+            <h1>🎮 Scorber Community</h1>
+            <p class="subtitle">Willkommen in unserer Gaming-Community!</p>
+        </header>
+
+        <div id="home" class="content-section active">
+            <div class="card">
+                <h2>Willkommen bei Scorber!</h2>
+                <p>Wir sind eine lebendige Gaming-Community, die sich dem gemeinsamen Spielen, Streamen und Spaß haben verschrieben hat. Tritt unserer Community bei und werde Teil von etwas Großartigem!</p>
+                
+                <div class="platform-links">
+                    <div class="platform-card" onclick="showSection('discord')">
+                        <h3>💬 Discord</h3>
+                        <p>Chatte mit der Community</p>
+                    </div>
+                    <div class="platform-card" onclick="showSection('twitch')">
+                        <h3>📺 Twitch</h3>
+                        <p>Schau unsere Streams</p>
+                    </div>
+                    <div class="platform-card" onclick="showSection('events')">
+                        <h3>🎉 Events</h3>
+                        <p>Kommende Veranstaltungen</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="discord" class="content-section">
+            <div class="card">
+                <h2>💬 Discord Server</h2>
+                <p id="discord-desc">Tritt unserem Discord-Server bei und chatte mit anderen Community-Mitgliedern!</p>
+                <p style="margin-top: 20px;">
+                    <strong>Server-Link:</strong> <span id="discord-link">discord.gg/scorber</span>
+                </p>
+                <button onclick="window.open('https://discord.gg/scorber', '_blank')" style="margin-top: 20px;">Jetzt beitreten</button>
+            </div>
+        </div>
+
+        <div id="twitch" class="content-section">
+            <div class="card">
+                <h2>📺 Twitch Kanäle</h2>
+                <p id="twitch-desc">Folge unseren Streamern und verpasse keine Streams!</p>
+                <div class="platform-links" id="twitch-channels">
+                    <div class="platform-card">
+                        <h3>Hauptkanal</h3>
+                        <p id="twitch-main">twitch.tv/scorber</p>
+                        <button onclick="window.open('https://twitch.tv/scorber', '_blank')">Zum Kanal</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="events" class="content-section">
+            <div class="card">
+                <h2>🎉 Kommende Events</h2>
+                <div class="event-list" id="event-list">
+                    <div class="event-item">
+                        <div class="event-date">15.01.2025 - 20:00 Uhr</div>
+                        <h3>Community Tournament</h3>
+                        <p>Großes Gaming-Turnier mit tollen Preisen!</p>
+                    </div>
+                    <div class="event-item">
+                        <div class="event-date">22.01.2025 - 19:00 Uhr</div>
+                        <h3>Movie Night</h3>
+                        <p>Gemeinsamer Filmabend im Discord</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="news" class="content-section">
+            <div class="card">
+                <h2>📰 News</h2>
+                <div id="news-list">
+                    <div class="news-item">
+                        <div class="news-date">28.12.2024</div>
+                        <h3>Willkommen auf unserer neuen Website!</h3>
+                        <p>Wir freuen uns, euch unsere brandneue Community-Website präsentieren zu können.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="admin" class="content-section">
+            <div class="card">
+                <div id="admin-login" class="admin-login">
+                    <h2>Admin Login</h2>
+                    <div class="form-group">
+                        <label>Passwort:</label>
+                        <input type="password" id="admin-password" placeholder="Passwort eingeben">
+                    </div>
+                    <button onclick="adminLogin()">Einloggen</button>
+                </div>
+
+                <div id="admin-panel" class="admin-section" style="display: none;">
+                    <h2>Admin Panel</h2>
+                    
+                    <h3 style="margin-top: 30px;">Discord bearbeiten</h3>
+                    <div class="form-group">
+                        <label>Beschreibung:</label>
+                        <textarea id="edit-discord-desc" rows="3"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Server-Link:</label>
+                        <input type="text" id="edit-discord-link">
+                    </div>
+                    <button onclick="updateDiscord()">Discord aktualisieren</button>
+
+                    <h3 style="margin-top: 30px;">Twitch bearbeiten</h3>
+                    <div class="form-group">
+                        <label>Beschreibung:</label>
+                        <textarea id="edit-twitch-desc" rows="3"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Hauptkanal:</label>
+                        <input type="text" id="edit-twitch-main">
+                    </div>
+                    <button onclick="updateTwitch()">Twitch aktualisieren</button>
+
+                    <h3 style="margin-top: 30px;">Neues Event hinzufügen</h3>
+                    <div class="form-group">
+                        <label>Datum & Uhrzeit:</label>
+                        <input type="text" id="event-date" placeholder="z.B. 15.01.2025 - 20:00 Uhr">
+                    </div>
+                    <div class="form-group">
+                        <label>Event-Titel:</label>
+                        <input type="text" id="event-title">
+                    </div>
+                    <div class="form-group">
+                        <label>Beschreibung:</label>
+                        <textarea id="event-desc" rows="3"></textarea>
+                    </div>
+                    <button onclick="addEvent()">Event hinzufügen</button>
+
+                    <h3 style="margin-top: 30px;">Neue News hinzufügen</h3>
+                    <div class="form-group">
+                        <label>Titel:</label>
+                        <input type="text" id="news-title">
+                    </div>
+                    <div class="form-group">
+                        <label>Text:</label>
+                        <textarea id="news-text" rows="4"></textarea>
+                    </div>
+                    <button onclick="addNews()">News hinzufügen</button>
+
+                    <button onclick="adminLogout()" style="margin-top: 30px; background: #e74c3c;">Ausloggen</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let isAdminLoggedIn = false;
+        let events = [];
+        let newsItems = [];
+
+        function toggleMenu() {
+            const hamburger = document.querySelector('.hamburger');
+            const nav = document.getElementById('nav-menu');
+            hamburger.classList.toggle('active');
+            nav.classList.toggle('open');
+        }
+
+        function showSection(sectionId) {
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.getElementById(sectionId).classList.add('active');
+            event.target.classList.add('active');
+            
+            // Schließe das Menü nach Auswahl
+            const hamburger = document.querySelector('.hamburger');
+            const nav = document.getElementById('nav-menu');
+            hamburger.classList.remove('active');
+            nav.classList.remove('open');
+        }
+
+        function adminLogin() {
+            const password = document.getElementById('admin-password').value;
+            if (password === 'scorber2024') {
+                isAdminLoggedIn = true;
+                document.getElementById('admin-login').style.display = 'none';
+                document.getElementById('admin-panel').style.display = 'block';
+                loadAdminData();
+            } else {
+                alert('Falsches Passwort!');
+            }
+        }
+
+        function adminLogout() {
+            isAdminLoggedIn = false;
+            document.getElementById('admin-login').style.display = 'block';
+            document.getElementById('admin-panel').style.display = 'none';
+            document.getElementById('admin-password').value = '';
+        }
+
+        function loadAdminData() {
+            document.getElementById('edit-discord-desc').value = document.getElementById('discord-desc').textContent;
+            document.getElementById('edit-discord-link').value = document.getElementById('discord-link').textContent;
+            document.getElementById('edit-twitch-desc').value = document.getElementById('twitch-desc').textContent;
+            document.getElementById('edit-twitch-main').value = document.getElementById('twitch-main').textContent;
+        }
+
+        function updateDiscord() {
+            const desc = document.getElementById('edit-discord-desc').value;
+            const link = document.getElementById('edit-discord-link').value;
+            document.getElementById('discord-desc').textContent = desc;
+            document.getElementById('discord-link').textContent = link;
+            alert('Discord-Informationen aktualisiert!');
+        }
+
+        function updateTwitch() {
+            const desc = document.getElementById('edit-twitch-desc').value;
+            const main = document.getElementById('edit-twitch-main').value;
+            document.getElementById('twitch-desc').textContent = desc;
+            document.getElementById('twitch-main').textContent = main;
+            alert('Twitch-Informationen aktualisiert!');
+        }
+
+        function addEvent() {
+            const date = document.getElementById('event-date').value;
+            const title = document.getElementById('event-title').value;
+            const desc = document.getElementById('event-desc').value;
+
+            if (!date || !title || !desc) {
+                alert('Bitte alle Felder ausfüllen!');
+                return;
+            }
+
+            const eventHTML = `
+                <div class="event-item">
+                    <div class="event-date">${date}</div>
+                    <h3>${title}</h3>
+                    <p>${desc}</p>
+                    ${isAdminLoggedIn ? '<button class="delete-btn" onclick="this.parentElement.remove()">Löschen</button>' : ''}
+                </div>
+            `;
+
+            document.getElementById('event-list').insertAdjacentHTML('afterbegin', eventHTML);
+            
+            document.getElementById('event-date').value = '';
+            document.getElementById('event-title').value = '';
+            document.getElementById('event-desc').value = '';
+            
+            alert('Event hinzugefügt!');
+        }
+
+        function addNews() {
+            const title = document.getElementById('news-title').value;
+            const text = document.getElementById('news-text').value;
+
+            if (!title || !text) {
+                alert('Bitte alle Felder ausfüllen!');
+                return;
+            }
+
+            const date = new Date().toLocaleDateString('de-DE');
+            const newsHTML = `
+                <div class="news-item">
+                    <div class="news-date">${date}</div>
+                    <h3>${title}</h3>
+                    <p>${text}</p>
+                    ${isAdminLoggedIn ? '<button class="delete-btn" onclick="this.parentElement.remove()">Löschen</button>' : ''}
+                </div>
+            `;
+
+            document.getElementById('news-list').insertAdjacentHTML('afterbegin', newsHTML);
+            
+            document.getElementById('news-title').value = '';
+            document.getElementById('news-text').value = '';
+            
+            alert('News hinzugefügt!');
+        }
+    </script>
+</body>
+</html>
